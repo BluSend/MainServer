@@ -12,9 +12,9 @@ db.execute("PRAGMA foreign_keys = ON")
 cur = db.cursor()
 cur.execute('''CREATE TABLE IF NOT EXISTS Parcel (
     user_id INTEGER NOT NULL,
-    status TEXT NOT NULL CHECK (status IN ('Added', 'Due', 'Priority', 'Delivered', 'Delivery Failed')),
+    status TEXT NOT NULL CHECK (status IN ('Added', 'Delivery Due', 'Collection Due', 'Priority (Delivery)', 'Priority (Collection)', 'Delivered', 'Collected', 'Delivery Failed', 'Collection Failed')),
     tracking_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nDelivery POSITIVE_INTEGER NOT NULL,
+    nAttempt POSITIVE_INTEGER NOT NULL,
     otp TEXT,
     compartment_number INTEGER CHECK (compartment_number IN (NULL, 1, 2, 3, 4)),
     FOREIGN KEY (user_id) REFERENCES User(user_id)
@@ -70,25 +70,25 @@ def remove_parcel(tracking_id):
     db.commit()
     return f"Deleted Parcel {tracking_id}"
 
-def increment_delivery(tracking_id):
+def increment_attempt(tracking_id):
     inc_cur = db.cursor()
-    inc_cur.execute('SELECT nDelivery FROM Parcel WHERE tracking_id = ?', (tracking_id,))
+    inc_cur.execute('SELECT nAttempt FROM Parcel WHERE tracking_id = ?', (tracking_id,))
     current_count = inc_cur.fetchall()
     inc_cur.execute('''
         UPDATE Parcel
-        SET nDelivery = ?
+        SET nAttempt = ?
         WHERE tracking_id = ?
         ''', (current_count[0][0] + 1, tracking_id))
     db.commit()
     return f'Count incremented. Current count = {current_count[0][0] + 1}'
 
-def decrement_delivery(tracking_id):
+def decrement_attempt(tracking_id):
     inc_cur = db.cursor()
-    inc_cur.execute('SELECT nDelivery FROM Parcel WHERE tracking_id = ?', (tracking_id,))
+    inc_cur.execute('SELECT nAttempt FROM Parcel WHERE tracking_id = ?', (tracking_id,))
     current_count = inc_cur.fetchall()
     inc_cur.execute('''
         UPDATE Parcel
-        SET nDelivery = ?
+        SET nAttempt = ?
         WHERE tracking_id = ?
         ''', (current_count[0][0] - 1, tracking_id))
     db.commit()
@@ -96,18 +96,18 @@ def decrement_delivery(tracking_id):
 
 def all_parcels(user_id = None):
     all_cur = db.cursor()
-    all_cur.execute(f'SELECT user_id, status, tracking_id, nDelivery FROM Parcel {"WHERE user_id = ?" if user_id  else " "} ', (user_id,) if user_id else ())
+    all_cur.execute(f'SELECT user_id, status, tracking_id, nAttempt FROM Parcel {"WHERE user_id = ?" if user_id  else " "} ', (user_id,) if user_id else ())
     result = all_cur.fetchall()
     return result
 
 def parcels_by_status(status):
     pbs_cur = db.cursor()
-    pbs_cur.execute('SELECT user_id, status, tracking_id, nDelivery, otp, compartment_number FROM Parcel WHERE status = ?', (status,))
+    pbs_cur.execute('SELECT user_id, status, tracking_id, nAttempt, otp, compartment_number FROM Parcel WHERE status = ?', (status,))
     return pbs_cur.fetchall()
 
 def parcels_by_id(id):
     pbi_cur = db.cursor()
-    pbi_cur.execute('SELECT user_id, status, tracking_id, nDelivery, otp, compartment_number FROM Parcel WHERE tracking_id = ?', (id,))
+    pbi_cur.execute('SELECT user_id, status, tracking_id, nAttempt, otp, compartment_number FROM Parcel WHERE tracking_id = ?', (id,))
     return pbi_cur.fetchall()
 
 def assign_compartment(tracking_id, compartment_number):
@@ -122,5 +122,5 @@ def assign_compartment(tracking_id, compartment_number):
 
 def parcel_by_compartment(compartment_number):
     pbc_cur = db.cursor()
-    pbc_cur.execute(' SELECT user_id, status, tracking_id, nDelivery, otp, compartment_number FROM Parcel WHERE compartment_number ?', (compartment_number,))
+    pbc_cur.execute(' SELECT user_id, status, tracking_id, nAttempt, otp, compartment_number FROM Parcel WHERE compartment_number = ?', (compartment_number,))
     return pbc_cur.fetchall()

@@ -1,7 +1,6 @@
 # BluSend
 #
 # "Router" handling all API endpoints relating to admin tasks
-# Pending initial developemnt
 
 from fastapi import APIRouter
 from queries import users, parcels
@@ -64,7 +63,7 @@ async def return_parcels():
             "userID": parcel[0],
             "status": parcel[1],
             "tracking_id": parcel[2],
-            "nDelivery": parcel[3]
+            "nAttempt": parcel[3]
         }
         processed_data.append(processed_parcel)
     return processed_data
@@ -90,5 +89,5 @@ async def change_parcel(parcel: database.Parcel):
     if parcel.userID != None:
         parcels.change_owner(parcel.tracking_id, parcel.userID)
     return {
-        f"Change processed. New owner id = {parcel.userID}, New status: {parcel.status}, changing nDelivery is NOT allowed"
+        f"Change processed. New owner id = {parcel.userID}, New status: {parcel.status}, changing nAttempt is NOT allowed"
     }

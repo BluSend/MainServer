@@ -19,4 +19,4 @@ class Parcel(BaseModel):
     userID: int | None = None
     status: str | None = None
     tracking_id: int
-    nDelivery: int | None = None
+    nAttempt: int | None = None
