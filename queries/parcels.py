@@ -5,7 +5,7 @@
 
 import sqlite3 as sq3
 import bcrypt
-
+import logs
 
 db = sq3.connect("database.db")
 db.execute("PRAGMA foreign_keys = ON")
@@ -26,13 +26,17 @@ cur.execute('''CREATE TABLE IF NOT EXISTS Parcel (
 def add_parcel(user_id):
     add_cur = db.cursor()
     add_cur.execute("INSERT INTO Parcel VALUES (?, 'Added', NULL, 0, NULL, NULL)", (user_id,))
+    tracking_id = add_cur.lastrowid
+    logs.create_log(tracking_id, "Add Parcel", f"Parcel added. Attributed to user {user_id}")
     db.commit()
+
     return "Parcel Added"
 
 def set_otp(tracking_id, hashed_otp):
     otp_cur = db.cursor()
     otp_cur.execute("UPDATE Parcel SET otp = ? WHERE tracking_id = ?", (hashed_otp, tracking_id))
     db.commit()
+    logs.create_log(tracking_id, "OTP Creation", "OTP Created.")
     return "OTP Set"
 
 def verify_otp(tracking_id, entered_otp):
@@ -41,7 +45,12 @@ def verify_otp(tracking_id, entered_otp):
     row = ver_cur.fetchone()
     if row is None or row[0] is None:
         return False
-    return bcrypt.checkpw(bytes(entered_otp.encode('utf-8')), row[0].encode('utf-8'))
+    verification_result = bcrypt.checkpw(bytes(entered_otp.encode('utf-8')), row[0].encode('utf-8'))
+    if verification_result:
+        logs.create_log(tracking_id, "OTP Verification", "Successful OTP Verification")
+    else:
+        logs.create_log(tracking_id, "OTP Verification", "Unsuccessful OTP Verification")
+    return verification_result
 
 def change_owner(tracking_id, new_user_id):
     chg_usr_cur = db.cursor()
@@ -51,6 +60,7 @@ def change_owner(tracking_id, new_user_id):
         WHERE tracking_id = ?
         ''', (new_user_id, tracking_id))
     db.commit()
+    logs.create_log(tracking_id, "Owner Change", f"Attributed User changed to User {new_user_id}")
 
     return f"Owner Changed, new user_id = {new_user_id}"
 
@@ -62,6 +72,7 @@ def change_status(tracking_id, new_status):
         WHERE tracking_id = ?
         ''', (new_status, tracking_id))
     db.commit()
+    logs.create_log(tracking_id, "Status Change", f"Parcel status changed to {new_status}")
     return f"Status Changed to {new_status}"
 
 def remove_parcel(tracking_id):
