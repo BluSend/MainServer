@@ -7,7 +7,6 @@ load_dotenv()
 resend.api_key = os.environ["RESEND_API_KEY"]
 
 
-
 def delivery_email(name, to_address, otp):
     standard_params: resend.Emails.SendParams = {
         "from": "BluSend Mail Service <services@mail.blusend.tech>",

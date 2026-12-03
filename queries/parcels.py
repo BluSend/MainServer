@@ -5,7 +5,7 @@
 
 import sqlite3 as sq3
 import bcrypt
-import logs
+from queries import logs
 
 db = sq3.connect("database.db")
 db.execute("PRAGMA foreign_keys = ON")
@@ -27,9 +27,8 @@ def add_parcel(user_id):
     add_cur = db.cursor()
     add_cur.execute("INSERT INTO Parcel VALUES (?, 'Added', NULL, 0, NULL, NULL)", (user_id,))
     tracking_id = add_cur.lastrowid
-    logs.create_log(tracking_id, "Add Parcel", f"Parcel added. Attributed to user {user_id}")
     db.commit()
-
+    logs.create_log(tracking_id, "Add Parcel", f"Parcel added. Attributed to user {user_id}")
     return "Parcel Added"
 
 def set_otp(tracking_id, hashed_otp):

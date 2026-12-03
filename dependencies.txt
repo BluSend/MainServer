@@ -4,3 +4,5 @@ sqlite3 (brew)
 fastapi
 pydantic
 bcrypt
+httpx
+pytest(TEST only)

@@ -5,12 +5,16 @@
 # Fully Compliant with Component Specific Requirements
 # Basic Functionality tests passed
 
+import os
 from fastapi import APIRouter, HTTPException
 from queries import parcels
 from queries import users
 from security import otp_gen
 from mailer import email_system
 from models import security
+
+
+
 
 mailRouter = APIRouter()
 
@@ -42,9 +46,12 @@ async def generate_delivery_otp(id: int):
         raw_otp, hashed_otp = otp_gen.generate_otp(6)
         parcels.set_otp(id, hashed_otp)
         user = users.retrieve_user(parcel[0])
-        email_system.delivery_email(user[0], user[3], raw_otp)
         parcels.increment_attempt(id)
-        return f"OTP generated successfully for user {user[0]}"
+        if os.environ["OPERATIONAL_MODE"] == "TEST":
+            return raw_otp
+        else:
+            email_system.delivery_email(user[0], user[3], raw_otp)
+            return f"OTP generated successfully for user {user[0]}"
     else:
         raise HTTPException(status_code=400, detail=f"Parcel {id} status is '{parcel[1]}'. Not possible to generate a delivery OTP")
 
@@ -55,7 +62,6 @@ async def generate_delivery_otp(id: int):
 async def fail_delivery(id):
     parcel = parcels.parcels_by_id(id)[0]
     if parcel[1] in ["Delivery Due", "Priority (Delivery)"]:
-        parcels.increment_attempt(id)
         parcels.set_otp(id, hashed_otp=None)
         return parcels.change_status(id, "Delivery Failed")
     else:
@@ -70,7 +76,6 @@ async def authenticate_delivery(id, otp: security.otp):
     if auth_status == False:
         raise HTTPException(status_code=401, detail="Authentication Failed!")
     parcels.change_status(id, "Delivered")
-    parcels.increment_attempt(id)
     return f"Authentication Successful! Status of parcel {id} changed to delivered."
 
 
@@ -83,9 +88,12 @@ async def generate_collection_otp(id):
         otp, hashed_otp = otp_gen.generate_otp(6)
         parcels.set_otp(id, hashed_otp)
         user = users.retrieve_user(parcel[0])
-        email_system.collection_email(user[0], user[3], otp)
         parcels.increment_attempt(id)
-        return f"OTP generated successfully for user {user[0]}"
+        if os.environ["OPERATIONAL_MODE"] == "TEST":
+            return otp
+        else:
+            email_system.collection_email(user[0], user[3], otp)
+            return f"OTP generated successfully for user {user[0]}"
     else:
         raise HTTPException(status_code=400, detail=f"Parcel {id} status is '{parcel[1]}'. Not possible to generate a collection OTP.")
 
@@ -102,7 +110,6 @@ async def authenticate_collection(id, otp: security.otp):
 async def collection_failure(id):
     parcel = parcels.parcels_by_id(id)[0]
     if parcel[1] in ["Collection Due", "Priority (Collection)"]:
-        parcels.increment_attempt(id)
         return parcels.change_status(id, "Collection Failed")
     else:
         raise HTTPException(status_code=400, detail= f"Parcel {id} status is '{parcel[1]}', Collection of this parcel is not possible")

@@ -6,7 +6,7 @@ db.execute("PRAGMA foreign_keys = ON")
 db.execute("""
     CREATE TABLE IF NOT EXISTS Log (
         tracking_id INTEGER NOT NULL,
-        type TEXT NOT NULL CHECK type IN ('Add Parcel', 'OTP Creation', 'OTP Verification', 'Owner Change', 'Status Change', 'Remove Parcel', 'nAttempt Change', 'Assign Compartment'),
+        type TEXT NOT NULL CHECK (type IN ('Add Parcel', 'OTP Creation', 'OTP Verification', 'Owner Change', 'Status Change', 'Remove Parcel', 'nAttempt Change', 'Assign Compartment')),
         message TEXT NOT NULL,
         FOREIGN KEY (tracking_id) REFERENCES Parcel(tracking_id)
                 ON DELETE CASCADE
