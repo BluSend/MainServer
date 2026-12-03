@@ -15,21 +15,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: 'pip' # Optional: Caches your pip dependencies for faster runs
 
       - name: Install deps
         run: |
-          sudo apt update
-          sudo apt install sqlite3
           python -m pip install --upgrade pip
-          pip install resend
-          pip install python-dot-env
-          pip install fastapi
-          pip install pydantic
-          pip install bcrypt
-          pip install httpx
-          pip install pytest
-          
+          pip install resend python-dotenv fastapi pydantic bcrypt httpx pytest
+
       - name: Run tests
-        run: |
-          pytest test_admin.py -vv
+        run: pytest test_admin.py -vv
