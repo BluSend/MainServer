@@ -1,4 +1,7 @@
 name: AdminEndpointTests
+env:
+          OPERATIONAL_MODE: TEST
+          RESEND_API_KEY: dummy_key
 
 on:
   push:
