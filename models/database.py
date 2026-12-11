@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class User(BaseModel):
@@ -20,3 +20,4 @@ class Parcel(BaseModel):
     status: str | None = None
     tracking_id: int
     nAttempt: int | None = None
+    compartment_number: int | None = Field(None, ge=0)

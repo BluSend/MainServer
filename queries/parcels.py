@@ -16,7 +16,7 @@ cur.execute('''CREATE TABLE IF NOT EXISTS Parcel (
     tracking_id INTEGER PRIMARY KEY AUTOINCREMENT,
     nAttempt POSITIVE_INTEGER NOT NULL,
     otp TEXT,
-    compartment_number INTEGER CHECK (compartment_number IN (NULL, 1, 2, 3, 4)),
+    compartment_number INTEGER NOT NULL CHECK (compartment_number >= 0),
     FOREIGN KEY (user_id) REFERENCES User(user_id)
             ON DELETE CASCADE
             ON UPDATE CASCADE
@@ -25,7 +25,7 @@ cur.execute('''CREATE TABLE IF NOT EXISTS Parcel (
 
 def add_parcel(user_id):
     add_cur = db.cursor()
-    add_cur.execute("INSERT INTO Parcel VALUES (?, 'Added', NULL, 0, NULL, NULL)", (user_id,))
+    add_cur.execute("INSERT INTO Parcel VALUES (?, 'Added', NULL, 0, NULL, 0)", (user_id,))
     tracking_id = add_cur.lastrowid
     db.commit()
     logs.create_log(tracking_id, "Add Parcel", f"Parcel added. Attributed to user {user_id}")
@@ -106,7 +106,7 @@ def decrement_attempt(tracking_id):
 
 def all_parcels(user_id = None):
     all_cur = db.cursor()
-    all_cur.execute(f'SELECT user_id, status, tracking_id, nAttempt FROM Parcel {"WHERE user_id = ?" if user_id  else " "} ', (user_id,) if user_id else ())
+    all_cur.execute(f'SELECT user_id, status, tracking_id, nAttempt, compartment_number FROM Parcel {"WHERE user_id = ?" if user_id  else " "} ', (user_id,) if user_id else ())
     result = all_cur.fetchall()
     return result
 

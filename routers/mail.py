@@ -76,6 +76,7 @@ async def authenticate_delivery(id, otp: security.otp):
     if auth_status == False:
         raise HTTPException(status_code=401, detail="Authentication Failed!")
     parcels.change_status(id, "Delivered")
+    parcels.assign_compartment(id, 0)
     return f"Authentication Successful! Status of parcel {id} changed to delivered."
 
 

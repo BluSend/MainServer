@@ -93,25 +93,25 @@ def test_list_priority():
         "roomNumber": "A69",
         "status": "Priority (Delivery)",
         "tracking_id": 3,
-        "compartment_number": None
+        "compartment_number": 0
       },
       {
         "roomNumber": "A69",
         "status": "Priority (Collection)",
         "tracking_id": 2,
-        "compartment_number": None
+        "compartment_number": 0
       },
       {
         "roomNumber": "A69",
         "status": "Delivery Due",
         "tracking_id": 4,
-        "compartment_number": None
+        "compartment_number": 0
       },
       {
         "roomNumber": "A69",
         "status": "Collection Due",
         "tracking_id": 5,
-        "compartment_number": None
+        "compartment_number": 0
       }
     ]
 
@@ -150,37 +150,43 @@ def test_nAttempt_increment():
         "userID": 3,
         "status": "Added",
         "tracking_id": 1,
-        "nAttempt": 0
+        "nAttempt": 0,
+        "compartment_number": 0
       },
       {
         "userID": 3,
         "status": "Priority (Collection)",
         "tracking_id": 2,
-        "nAttempt": 1
+        "nAttempt": 1,
+        "compartment_number": 0
       },
       {
         "userID": 3,
         "status": "Priority (Delivery)",
         "tracking_id": 3,
-        "nAttempt": 1
+        "nAttempt": 1,
+        "compartment_number": 0
       },
       {
         "userID": 3,
         "status": "Delivery Due",
         "tracking_id": 4,
-        "nAttempt": 1
+        "nAttempt": 1,
+        "compartment_number": 0
       },
       {
         "userID": 3,
         "status": "Collection Due",
         "tracking_id": 5,
-        "nAttempt": 1
+        "nAttempt": 1,
+        "compartment_number": 0
       },
       {
         "userID": 3,
         "status": "Delivery Failed",
         "tracking_id": 6,
-        "nAttempt": 0
+        "nAttempt": 0,
+        "compartment_number": 0
       }
     ]
 
@@ -226,7 +232,8 @@ def test_delivery_status_failure():
       "userID": 3,
       "status": "Delivery Failed",
       "tracking_id": 4,
-      "nAttempt": 1
+      "nAttempt": 1,
+      "compartment_number": 0
     } in data
 
 def test_collection_status_failure():
@@ -241,9 +248,9 @@ def test_collection_status_failure():
       "userID": 3,
       "status": "Collection Failed",
       "tracking_id": 5,
-      "nAttempt": 1
+      "nAttempt": 1,
+      "compartment_number": 0
     } in data
-
 
 def test_illegal_delivery_failure():
     response = client.put('mail/delivery/failure/3')

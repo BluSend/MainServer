@@ -63,7 +63,8 @@ async def return_parcels():
             "userID": parcel[0],
             "status": parcel[1],
             "tracking_id": parcel[2],
-            "nAttempt": parcel[3]
+            "nAttempt": parcel[3],
+            "compartment_number": parcel[4]
         }
         processed_data.append(processed_parcel)
     return processed_data
@@ -88,6 +89,11 @@ async def change_parcel(parcel: database.Parcel):
         parcels.change_status(parcel.tracking_id, parcel.status)
     if parcel.userID != None:
         parcels.change_owner(parcel.tracking_id, parcel.userID)
+    if parcel.compartment_number != None:
+        parcels.assign_compartment(parcel.tracking_id, parcel.compartment_number)
     return {
-        f"Change processed. New owner id = {parcel.userID}, New status: {parcel.status}, changing nAttempt is NOT allowed"
+        "Owner ID": parcel.userID if parcel.userID else "No Change",
+        "Status": parcel.status if parcel.status else "No Change",
+        "Compartment": parcel.compartment_number if parcel.compartment_number != None else "No Change",
+        "tracking_id": "Changes not allowed"
     }

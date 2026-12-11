@@ -122,7 +122,8 @@ def test_remove_parcel():
       "userID": 3,
       "status": "Added",
       "tracking_id": 1,
-      "nAttempt": 0
+      "nAttempt": 0,
+      "compartment_number": 0
     } not in data
 
 def test_retrieve_parcels():
@@ -135,21 +136,65 @@ def test_retrieve_parcels():
         "userID": 3,
         "status": "Added",
         "tracking_id": 2,
-        "nAttempt": 0
+        "nAttempt": 0,
+        "compartment_number": 0
       },
       {
         "userID": 3,
         "status": "Added",
         "tracking_id": 3,
-        "nAttempt": 0
+        "nAttempt": 0,
+        "compartment_number": 0
       },
       {
         "userID": 3,
         "status": "Added",
         "tracking_id": 4,
-        "nAttempt": 0
+        "nAttempt": 0,
+        "compartment_number": 0
       }
     ]
+
+def test_parcel_compartment_assignment():
+    response = client.put("/admin/parcels/modify", json={
+      "tracking_id": 4,
+      "compartment_number": 4
+    })
+
+    assert response.status_code == 200
+
+    response = client.get("/admin/parcels/all")
+    data = response.json()
+
+    assert response.status_code == 200
+    assert {
+      "userID": 3,
+      "status": "Added",
+      "tracking_id": 4,
+      "nAttempt": 0,
+      "compartment_number": 4
+    } in data
+
+
+def test_clear_compartment_assignment():
+    response = client.put("/admin/parcels/modify", json={
+      "tracking_id": 4,
+      "compartment_number": 0
+    })
+    assert response.status_code == 200
+
+    response = client.get("/admin/parcels/all")
+    data = response.json()
+
+    assert response.status_code == 200
+    assert {
+      "userID": 3,
+      "status": "Added",
+      "tracking_id": 4,
+      "nAttempt": 0,
+      "compartment_number": 0
+    } in data
+
 
 def test_parcel_status_change():
     response = client.put('/admin/parcels/modify', json={
@@ -168,7 +213,8 @@ def test_parcel_status_change():
         "userID": 3,
         "status": "Priority (Collection)",
         "tracking_id": 2,
-        "nAttempt": 0
+        "nAttempt": 0,
+        "compartment_number": 0
       } in data
 
 def test_parcel_owner_change():
@@ -188,5 +234,6 @@ def test_parcel_owner_change():
         "userID": 1,
         "status": "Added",
         "tracking_id": 4,
-        "nAttempt": 0
+        "nAttempt": 0,
+        "compartment_number": 0
       } in data
