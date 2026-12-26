@@ -1,3 +1,8 @@
+# BluSend
+#
+# Under active Development NOT production ready
+
+
 import sqlite3 as sq3
 
 
